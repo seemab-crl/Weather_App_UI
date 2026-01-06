@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'home_screen03.dart';
 class WeatherScreen2 extends StatelessWidget {
   const WeatherScreen2({super.key});
 
@@ -69,15 +69,27 @@ class WeatherScreen2 extends StatelessWidget {
               /// 🔹 Forecast Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
+                children: [
+                  const Text(
                     "Forecast",
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Icon(Icons.tune),
+
+                  /// ✅ ICON CLICK NAVIGATION
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const WeatherDetailScreen(),
+                        ),
+                      );
+                    },
+                    child: const Icon(Icons.tune),
+                  ),
                 ],
               ),
 
@@ -104,29 +116,17 @@ class WeatherScreen2 extends StatelessWidget {
 
               /// 🔹 Weekly Forecast
               const ForecastItem(
-                  day: "Monday",
-                  icon: Icons.wb_sunny,
-                  temp: "72° / 28°"),
+                  day: "Monday", icon: Icons.wb_sunny, temp: "72° / 28°"),
               const ForecastItem(
-                  day: "Tuesday",
-                  icon: Icons.wb_cloudy,
-                  temp: "73° / 27°"),
+                  day: "Tuesday", icon: Icons.wb_cloudy, temp: "73° / 27°"),
               const ForecastItem(
-                  day: "Wednesday",
-                  icon: Icons.cloud,
-                  temp: "73° / 26°"),
+                  day: "Wednesday", icon: Icons.cloud, temp: "73° / 26°"),
               const ForecastItem(
-                  day: "Thursday",
-                  icon: Icons.grain,
-                  temp: "73° / 22°"),
+                  day: "Thursday", icon: Icons.grain, temp: "73° / 22°"),
               const ForecastItem(
-                  day: "Friday",
-                  icon: Icons.grain,
-                  temp: "73° / 25°"),
+                  day: "Friday", icon: Icons.grain, temp: "73° / 25°"),
               const ForecastItem(
-                  day: "Saturday",
-                  icon: Icons.grain,
-                  temp: "68° / 22°"),
+                  day: "Saturday", icon: Icons.grain, temp: "68° / 22°"),
             ],
           ),
         ),
@@ -135,7 +135,25 @@ class WeatherScreen2 extends StatelessWidget {
   }
 }
 
-/// 🔹 Hourly Item Widget
+/* ================= NEXT SCREEN ================= */
+class FilterScreen extends StatelessWidget {
+  const FilterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Filter")),
+      body: const Center(
+        child: Text(
+          "Filter Screen Opened ✅",
+          style: TextStyle(fontSize: 22),
+        ),
+      ),
+    );
+  }
+}
+
+/* ================= REUSABLE WIDGETS ================= */
 class HourItem extends StatelessWidget {
   final String time;
   final IconData icon;
@@ -165,7 +183,6 @@ class HourItem extends StatelessWidget {
   }
 }
 
-/// 🔹 Forecast Item Widget
 class ForecastItem extends StatelessWidget {
   final String day;
   final IconData icon;

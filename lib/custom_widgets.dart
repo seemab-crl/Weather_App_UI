@@ -14,9 +14,8 @@ class AppColors {
   static const Color blueText = Colors.blue;
   static const Color orange = Colors.orange;
 
-  static Color? get mapPlaceholder => null;
-
-  static Color? get blue => null;
+  static Color get mapPlaceholder => lightGrey;
+  static Color get blue => Colors.blue;
 }
 
 /// ====================== TEXT STYLES ======================
@@ -33,6 +32,11 @@ class AppTextStyles {
     color: AppColors.darkGrey,
   );
 
+  static const TextStyle subHeadingSmall = TextStyle(
+    fontSize: 14,
+    color: Colors.grey,
+  );
+
   static const TextStyle cardTitle = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w600,
@@ -47,7 +51,6 @@ class AppTextStyles {
 
   static const TextStyle infoTitle = TextStyle(
     fontSize: 12,
-    fontWeight: FontWeight.w400,
     color: Colors.grey,
   );
 
@@ -57,27 +60,37 @@ class AppTextStyles {
     color: AppColors.black,
   );
 
-  static TextStyle? get cardTemp => null;
+  static const TextStyle cardTemp = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.bold,
+    color: AppColors.white,
+  );
 
-  static TextStyle? get subHeadingSmall => null;
+  static const TextStyle linkText = TextStyle(
+    fontSize: 14,
+    color: Colors.blue,
+    decoration: TextDecoration.underline,
+  );
 
-  static TextStyle? get linkText => null;
+  static const TextStyle contentText = TextStyle(
+    fontSize: 14,
+    color: AppColors.darkGrey,
+  );
 
-  static TextStyle? get contentText => null;
-
-  static TopLocationCard({required String location, required String condition, required String temp}) {
-  } get greyText => null;
+  static const TextStyle greyText = TextStyle(
+    fontSize: 13,
+    color: Colors.grey,
+  );
 }
 
 /// ====================== BOXES / CARDS ======================
 class AppBoxes {
-  /// ---------------- Top Weather Card ----------------
-  static Container topWeatherCard({required Widget child, Gradient? gradient}) {
+  /// Top Weather Card
+  static Widget topWeatherCard({required Widget child, Gradient? gradient}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient:
-            gradient ??
+        gradient: gradient ??
             const LinearGradient(
               colors: [AppColors.gradientStart, AppColors.gradientEnd],
               begin: Alignment.topLeft,
@@ -89,8 +102,8 @@ class AppBoxes {
     );
   }
 
-  /// ---------------- Info Card (Forecast / Wind / Sun) ----------------
-  static Container infoCard({
+  /// Info Card
+  static Widget infoCard({
     required Widget child,
     Color? color,
     double radius = 16,
@@ -101,14 +114,16 @@ class AppBoxes {
       decoration: BoxDecoration(
         color: color ?? AppColors.white,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 6),
+        ],
       ),
       child: child,
     );
   }
 
-  /// ---------------- Placeholder Box (Map / News / Generic) ----------------
-  static Container placeholderBox({
+  /// Placeholder Box
+  static Widget placeholderBox({
     double height = 120,
     double radius = 14,
     Color? color,
@@ -124,19 +139,14 @@ class AppBoxes {
     );
   }
 
-  /// ---------------- Rounded Pill ----------------
-  static Container roundedPill({
+  /// Rounded Pill
+  static Widget roundedPill({
     required String text,
     Color bgColor = AppColors.primaryBlue,
     Color textColor = AppColors.white,
-    double horizontalPadding = 22,
-    double verticalPadding = 8,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
-        vertical: verticalPadding,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
@@ -152,21 +162,78 @@ class AppBoxes {
     );
   }
 
-  static dayText(String s) {}
+  static Widget dayText(String s) {
+    return Text(s, style: AppTextStyles.greyText);
+  }
 
-  static dayPill(String s) {}
+  static Widget dayPill(String s) {
+    return roundedPill(text: s, bgColor: AppColors.secondaryBlue);
+  }
 
-  static imageGrid() {}
+  static Widget imageGrid() {
+    return Container(
+      height: 100,
+      color: AppColors.lightGrey,
+      child: const Center(child: Text("Image Grid")),
+    );
+  }
 
-  static bottomCityCard() {}
+  static Widget bottomCityCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Text("City Info"),
+    );
+  }
 
-  static searchBar({required String placeholder}) {}
+  static Widget searchBar({required String placeholder}) {
+    return TextField(
+      decoration: InputDecoration(
+        hintText: placeholder,
+        filled: true,
+        fillColor: AppColors.lightGrey,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
 
-  static sectionHeader(String s) {}
+  static Widget sectionHeader(String s) {
+    return Text(s, style: AppTextStyles.heading);
+  }
 
-  static unitRow({required String title, required String left, required String right, required bool value, required void Function(dynamic v) onChanged}) {}
+  static Widget unitRow({
+    required String title,
+    required String left,
+    required String right,
+    required bool value,
+    required void Function(bool v) onChanged,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title),
+        Switch(value: value, onChanged: onChanged),
+      ],
+    );
+  }
 
-  static listItem(IconData settings, String s, {required String subtitle}) {}
+  static Widget listItem(
+      IconData icon,
+      String title, {
+        required String subtitle,
+      }) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+    );
+  }
 }
 
 /// ====================== HOUR ITEM ======================
@@ -196,7 +263,7 @@ class HourItem extends StatelessWidget {
   }
 }
 
-/// ====================== WEATHER INFO ITEM (Icon + Value) ======================
+/// ====================== WEATHER INFO ITEM ======================
 class WeatherInfoItem extends StatelessWidget {
   final IconData icon;
   final String title;

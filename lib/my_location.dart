@@ -1,121 +1,149 @@
 import 'package:flutter/material.dart';
-import 'custom_widgets.dart';
+
+import 'news.dart';
 
 class MyLocation extends StatelessWidget {
   const MyLocation({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: const Icon(Icons.arrow_back_ios, color: AppColors.black, size: 18),
-        title: const Text("My Location", style: AppTextStyles.heading),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 12),
-            AppBoxes.topWeatherCard(
-              child: Row(
-                children: [
-                  const Icon(Icons.cloud, color: AppColors.white, size: 38),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text("Liverpool, United Kingdom", style: AppTextStyles.cardTitle),
-                      const SizedBox(height: 4),
-                      Text("Partly Cloudy", style: AppTextStyles.cardSubTitle),
-                    ],
+    return GestureDetector(
+      onVerticalDragEnd: (details) {
+        // Swipe UP detection
+        if (details.primaryVelocity != null &&
+            details.primaryVelocity! < 0) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const NewsDetailScreen(),
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          title: const Text(
+            "My Location",
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+
+              /// WEATHER CARD
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xff5b86e5), Color(0xff6dd5fa)],
                   ),
-                  const Spacer(),
-                  Text("32°", style: AppTextStyles.cardTemp),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.cloud,
+                        color: Colors.white, size: 42),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          "Liverpool, United Kingdom",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text("Partly Cloudy",
+                            style: TextStyle(color: Colors.white70)),
+                      ],
+                    ),
+                    const Spacer(),
+                    const Text(
+                      "32°",
+                      style: TextStyle(
+                          fontSize: 32,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              const Text("Today info",
+                  style:
+                  TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 20),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  HourItem("2 PM", Icons.wb_sunny, "28°"),
+                  HourItem("3 PM", Icons.wb_cloudy, "27°"),
+                  HourItem("4 PM", Icons.cloud, "26°"),
+                  HourItem("5 PM", Icons.thunderstorm, "22°"),
+                  HourItem("6 PM", Icons.beach_access, "25°"),
                 ],
               ),
-            ),
-            const SizedBox(height: 30),
-            _todayInfoSection(),
-            const SizedBox(height: 32),
-            _windSection(),
-            const SizedBox(height: 32),
-            _sunConditionSection(),
-            const SizedBox(height: 24),
-          ],
+
+              const Spacer(),
+
+              /// SWIPE INDICATOR
+              const Center(
+                child: Icon(Icons.keyboard_arrow_up,
+                    size: 40, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              const Center(
+                child: Text(
+                  "Swipe up for next screen",
+                  style: TextStyle(color: Colors.grey),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _todayInfoSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("Today info", style: AppTextStyles.heading),
-        const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            AppBoxes.dayText("Yesterday"),
-            AppBoxes.dayPill("Today"),
-            AppBoxes.dayText("Tomorrow"),
-          ],
-        ),
-        const SizedBox(height: 26),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            HourItem(time: "2 PM", icon: Icons.wb_sunny, temp: "28°"),
-            HourItem(time: "3 PM", icon: Icons.wb_cloudy, temp: "27°"),
-            HourItem(time: "4 PM", icon: Icons.cloud, temp: "26°"),
-            HourItem(time: "5 PM", icon: Icons.thunderstorm, temp: "22°"),
-            HourItem(time: "6 PM", icon: Icons.beach_access, temp: "25°"),
-          ],
-        ),
-      ],
-    );
-  }
+/// ================= COMPONENTS =================
+class HourItem extends StatelessWidget {
+  final String time;
+  final IconData icon;
+  final String temp;
 
-  Widget _windSection() {
+  const HourItem(this.time, this.icon, this.temp, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Wind", style: AppTextStyles.heading),
-        const SizedBox(height: 16),
-        Text("Conditions", style: AppTextStyles.subHeadingSmall),
+        Text(time,
+            style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        const SizedBox(height: 8),
+        Icon(icon, color: const Color(0xff5b86e5)),
         const SizedBox(height: 6),
-        const Text("Pressure", style: AppTextStyles.subHeading),
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            WeatherInfoItem(icon: Icons.air, title: "Wind", value: "124 mp/h"),
-            WeatherInfoItem(icon: Icons.speed, title: "Barrometer", value: "972 mBar"),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _sunConditionSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        Text("Sun condition", style: AppTextStyles.heading),
-        SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text("Conditions\nSun", style: AppTextStyles.subHeading),
-            Text("UV index\n0.3", style: AppTextStyles.subHeading, textAlign: TextAlign.right),
-          ],
-        ),
+        Text(temp,
+            style: const TextStyle(
+                fontWeight: FontWeight.w600, fontSize: 14)),
       ],
     );
   }

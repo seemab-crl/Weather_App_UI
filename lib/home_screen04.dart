@@ -1,54 +1,93 @@
 import 'package:flutter/material.dart';
+import 'package:table_calendar/table_calendar.dart';
+import 'details_screen.dart';
 
-class WeatherCalendarScreen extends StatelessWidget {
+class WeatherCalendarScreen extends StatefulWidget {
   const WeatherCalendarScreen({super.key});
+
+  @override
+  State<WeatherCalendarScreen> createState() =>
+      _WeatherCalendarScreenState();
+}
+
+class _WeatherCalendarScreenState extends State<WeatherCalendarScreen> {
+  DateTime _focusedDay = DateTime.now();
+  DateTime? _selectedDay;
+
+  bool _navigated = false; // prevent multiple navigation
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
+
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollEndNotification) {
+            // 👇 bottom reached
+            if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 20 &&
+                !_navigated) {
+              _navigated = true;
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const DetailsScreen(),
+                ),
+              ).then((_) {
+                _navigated = false; // reset on back
+              });
+            }
+          }
+          return false;
+        },
+
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// 🔹 App Bar
+
+              /// 🔹 TOP BAR
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   Icon(Icons.menu),
                   Text(
                     "Weather",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w600),
                   ),
                   Icon(Icons.search),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
 
-              /// 🔹 Header
+              /// 🔹 HEADER
               const Text(
-                "Partly Cloudly",
+                "Partly Cloudy",
                 style: TextStyle(color: Colors.grey),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 6),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
                   Text(
                     "August, 10th 2020",
-                    style:
-                    TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w600),
                   ),
                   Icon(Icons.tune),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
 
-              /// 🔹 Weekly Forecast
+              /// 🔹 WEEKLY FORECAST
               const ForecastRow(
                   day: "Monday",
                   icon: Icons.wb_sunny,
@@ -69,105 +108,63 @@ class WeatherCalendarScreen extends StatelessWidget {
                   day: "Friday",
                   icon: Icons.grain,
                   temp: "73° / 25°"),
-              const ForecastRow(
-                  day: "Saturday",
-                  icon: Icons.grain,
-                  temp: "68° / 22°"),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 35),
 
-              /// 🔹 Calendar Section
+              /// 🔹 CALENDAR TITLE
               const Text(
                 "Calendar",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                style:
+                TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
 
               const SizedBox(height: 15),
 
-              /// 🔹 Calendar Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.wb_cloudy, color: Colors.orange),
-                      SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text("Partly Cloudy",
-                              style: TextStyle(color: Colors.grey)),
-                          Text("72° f",
-                              style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ],
+              /// 🔹 CALENDAR
+              TableCalendar(
+                firstDay: DateTime.utc(2015, 1, 1),
+                lastDay: DateTime.utc(2030, 12, 31),
+                focusedDay: _focusedDay,
+
+                selectedDayPredicate: (day) =>
+                    isSameDay(_selectedDay, day),
+
+                onDaySelected: (selectedDay, focusedDay) {
+                  setState(() {
+                    _selectedDay = selectedDay;
+                    _focusedDay = focusedDay;
+                  });
+                },
+
+                calendarStyle: CalendarStyle(
+                  todayDecoration: BoxDecoration(
+                    color: Colors.blue.withValues(alpha: 0.3),
+                    shape: BoxShape.circle,
                   ),
-                  Column(
-                    children: const [
-                      Text("August",
-                          style: TextStyle(color: Colors.grey)),
-                      Text("2020",
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600)),
-                    ],
+                  selectedDecoration: const BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
                   ),
-                ],
+                  outsideDaysVisible: false,
+                ),
+
+                headerStyle: const HeaderStyle(
+                  titleCentered: true,
+                  formatButtonVisible: false,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              /// 🔹 HINT (UX)
+              const Center(
+                child: Text(
+                  "Scroll down to see details 👇",
+                  style: TextStyle(color: Colors.grey),
+                ),
               ),
 
               const SizedBox(height: 20),
-
-              /// 🔹 Days Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  DayLabel("MO"),
-                  DayLabel("TU"),
-                  DayLabel("WE"),
-                  DayLabel("TH"),
-                  DayLabel("FR"),
-                  DayLabel("SA"),
-                  DayLabel("SU"),
-                ],
-              ),
-
-              const SizedBox(height: 10),
-
-              /// 🔹 Dates Grid
-              Wrap(
-                spacing: 18,
-                runSpacing: 16,
-                children: List.generate(20, (index) {
-                  int date = index + 1;
-                  bool selected = date == 13;
-
-                  return Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color:
-                      selected ? Colors.blue : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(
-                      "$date",
-                      style: TextStyle(
-                        color:
-                        selected ? Colors.white : Colors.black,
-                        fontWeight: selected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  );
-                }),
-              ),
-
-              const SizedBox(height: 30),
             ],
           ),
         ),
@@ -176,7 +173,7 @@ class WeatherCalendarScreen extends StatelessWidget {
   }
 }
 
-/// 🔹 Forecast Row Widget
+/// ================= FORECAST ROW =================
 class ForecastRow extends StatelessWidget {
   final String day;
   final IconData icon;
@@ -213,19 +210,3 @@ class ForecastRow extends StatelessWidget {
     );
   }
 }
-
-/// 🔹 Day Label Widget
-class DayLabel extends StatelessWidget {
-  final String text;
-  const DayLabel(this.text, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-          fontWeight: FontWeight.w600, color: Colors.grey),
-    );
-  }
-}
-

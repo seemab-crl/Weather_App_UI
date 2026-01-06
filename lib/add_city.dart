@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:weather_app/search_city.dart';
 class AddCityScreen extends StatelessWidget {
   const AddCityScreen({super.key});
 
@@ -45,14 +45,26 @@ class AddCityScreen extends StatelessWidget {
                   color: const Color(0xFFF2F2F2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const TextField(
+                child: TextField(
                   autofocus: true,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     icon: Icon(Icons.search, color: Colors.grey),
                     hintText: "Enter cities",
                     hintStyle: TextStyle(color: Colors.grey),
                     border: InputBorder.none,
                   ),
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (value) {
+                    // Navigation on Enter / Submit
+                    if (value.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SearchScreen(),
+                        ),
+                      );
+                    }
+                  },
                 ),
               ),
             ),
@@ -90,6 +102,7 @@ class AddCityScreen extends StatelessWidget {
   }
 }
 
+/* ================= CITY ITEM ================= */
 class CityItem extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -148,3 +161,5 @@ class CityItem extends StatelessWidget {
     );
   }
 }
+
+

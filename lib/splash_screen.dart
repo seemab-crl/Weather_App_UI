@@ -1,8 +1,29 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:weather_app/custom_widgets.dart';
+import 'home_screen01.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Timer for splash
+    Timer(const Duration(seconds: 3), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const WeatherScreen()),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
